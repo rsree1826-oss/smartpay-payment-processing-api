@@ -110,5 +110,35 @@ class PaymentApiIntegrationTest {
             repository.findByIdempotencyKey(key).ifPresent(repository::delete);
         }
     }
+    @Test
+    void rejectsNegativeAmount() throws Exception {
+        String key = "invalid-amount-" + UUID.randomUUID();
+
+        String body = """
+            {
+              "idempotencyKey": "%s",
+              "amount": -1.00,
+              "currency": "USD"
+            }
+            """.formatted(key);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("http://127.0.0.1:" + port + "/api/payments"))
+                .timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+
+        try {
+            HttpResponse<String> response = HttpClient.newHttpClient().send(
+                    request, HttpResponse.BodyHandlers.ofString()
+            );
+
+            assertEquals(400, response.statusCode());
+            assertTrue(repository.findByIdempotencyKey(key).isEmpty());
+        } finally {
+            repository.findByIdempotencyKey(key).ifPresent(repository::delete);
+        }
+    }
 
 }
