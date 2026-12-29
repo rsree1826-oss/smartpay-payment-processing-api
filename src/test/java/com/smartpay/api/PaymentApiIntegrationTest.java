@@ -61,4 +61,54 @@ class PaymentApiIntegrationTest {
                     .ifPresent(repository::delete);
         }
     }
+    @Test
+    void handlesConcurrentDuplicateRequests() throws Exception {
+        String key = "concurrent-test-" + UUID.randomUUID();
+
+        String body = """
+            {
+              "idempotencyKey": "%s",
+              "amount": 25.00,
+              "currency": "USD"
+            }
+            """.formatted(key);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("http://127.0.0.1:" + port + "/api/payments"))
+                .timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+
+        HttpClient client = HttpClient.newHttpClient();
+        var ready = new java.util.concurrent.CountDownLatch(2);
+        var start = new java.util.concurrent.CountDownLatch(1);
+
+        java.util.concurrent.Callable<Integer> sendPayment = () -> {
+            ready.countDown();
+            if (!start.await(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                throw new IllegalStateException("Requests did not start in time");
+            }
+            return client.send(request, HttpResponse.BodyHandlers.discarding())
+                    .statusCode();
+        };
+
+        try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var first = executor.submit(sendPayment);
+            var second = executor.submit(sendPayment);
+
+            assertTrue(ready.await(5, java.util.concurrent.TimeUnit.SECONDS));
+            start.countDown();
+
+            var statuses = java.util.stream.Stream.of(
+                    first.get(15, java.util.concurrent.TimeUnit.SECONDS),
+                    second.get(15, java.util.concurrent.TimeUnit.SECONDS)
+            ).sorted().toList();
+
+            assertEquals(java.util.List.of(201, 409), statuses);
+        } finally {
+            repository.findByIdempotencyKey(key).ifPresent(repository::delete);
+        }
+    }
+
 }
