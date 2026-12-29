@@ -140,5 +140,4 @@ class PaymentApiIntegrationTest {
             repository.findByIdempotencyKey(key).ifPresent(repository::delete);
         }
     }
-
 }
