@@ -140,4 +140,19 @@ class PaymentApiIntegrationTest {
             repository.findByIdempotencyKey(key).ifPresent(repository::delete);
         }
     }
+    @Test
+    void returnsRecentPayments() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("http://127.0.0.1:" + port + "/api/payments"))
+                .GET()
+                .build();
+
+        HttpResponse<String> response = HttpClient.newHttpClient().send(
+                request,
+                HttpResponse.BodyHandlers.ofString()
+        );
+
+        assertEquals(200, response.statusCode());
+        assertTrue(response.body().startsWith("["));
+    }
 }

@@ -95,6 +95,35 @@
       </div>
     }
   </section>
+<section class="card">
+  <h2>Recent payments</h2>
+
+  <button
+    type="button"
+    (click)="loadRecentPayments()"
+    [disabled]="historyLoading()"
+  >
+    {{ historyLoading() ? 'Loading...' : 'Load recent payments' }}
+  </button>
+
+  @if (historyError(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+
+  @if (historyLoaded()) {
+    <ul>
+      @for (payment of recentPayments(); track payment.id) {
+        <li>
+          ID: {{ payment.id }} |
+          {{ payment.amount }} {{ payment.currency }} |
+          {{ payment.status }}
+        </li>
+      } @empty {
+        <li>No payments found.</li>
+      }
+    </ul>
+  }
+</section>
 </main>
 
 <router-outlet />

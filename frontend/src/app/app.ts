@@ -125,4 +125,25 @@ export class App {
 
     return 'Something went wrong. Please try again.';
   }
+  protected readonly recentPayments = signal<Payment[]>([]);
+  protected readonly historyError = signal('');
+  protected readonly historyLoading = signal(false);
+  protected readonly historyLoaded = signal(false);
+
+  protected loadRecentPayments(): void {
+    this.historyError.set('');
+    this.historyLoading.set(true);
+
+    this.paymentApi.getRecentPayments().subscribe({
+      next: (payments) => {
+        this.recentPayments.set(payments);
+        this.historyLoaded.set(true);
+        this.historyLoading.set(false);
+      },
+      error: () => {
+        this.historyError.set('Could not load payment history.');
+        this.historyLoading.set(false);
+      },
+    });
+  }
 }

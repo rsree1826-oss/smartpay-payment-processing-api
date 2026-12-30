@@ -57,4 +57,12 @@ public class PaymentService {
                 payment.getStatus()
         );
     }
+    public java.util.List<PaymentResponse> getRecentPayments() {
+        return repository.findAll(
+                org.springframework.data.domain.PageRequest.of(
+                        0, 50,
+                        org.springframework.data.domain.Sort.by("id").descending()
+                )
+        ).map(this::toResponse).getContent();
+    }
 }

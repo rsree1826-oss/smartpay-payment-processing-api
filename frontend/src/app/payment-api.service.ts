@@ -15,4 +15,7 @@ export class PaymentApiService {
   getPayment(id: number): Observable<Payment> {
     return this.http.get<Payment>(`/api/payments/${id}`);
   }
+  getRecentPayments(): Observable<Payment[]> {
+    return this.http.get<Payment[]>('/api/payments');
+  }
 }

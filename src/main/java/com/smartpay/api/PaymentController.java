@@ -30,4 +30,8 @@ public class PaymentController {
     public PaymentResponse getPayment(@PathVariable Long id) {
         return service.getPayment(id);
     }
+    @GetMapping
+    public java.util.List<PaymentResponse> getRecentPayments() {
+        return service.getRecentPayments();
+    }
 }
