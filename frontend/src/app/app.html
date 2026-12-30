@@ -1,0 +1,100 @@
+<header class="header">
+  <div>
+    <p class="eyebrow">PAYMENT SIMULATION</p>
+    <h1>SmartPay</h1>
+    <p>Manage and explore simulated payments.</p>
+  </div>
+</header>
+
+<main class="dashboard">
+  <section class="card">
+    <h2>Create a payment</h2>
+
+    <form (ngSubmit)="createPayment()">
+      <label for="idempotencyKey">Idempotency key</label>
+      <input
+        id="idempotencyKey"
+        name="idempotencyKey"
+        [(ngModel)]="idempotencyKey"
+        maxlength="255"
+        required
+      />
+
+      <label for="amount">Amount</label>
+      <input
+        id="amount"
+        name="amount"
+        [(ngModel)]="amount"
+        type="text"
+        inputmode="decimal"
+        placeholder="0.00"
+        required
+      />
+
+      <label for="currency">Currency</label>
+      <input
+        id="currency"
+        name="currency"
+        [(ngModel)]="currency"
+        maxlength="3"
+        placeholder="USD"
+        required
+      />
+
+      <button type="submit" [disabled]="creating()">
+        {{ creating() ? 'Creating...' : 'Create payment' }}
+      </button>
+    </form>
+
+    @if (createError()) {
+      <p class="error" role="alert">{{ createError() }}</p>
+    }
+
+    @if (createdPayment(); as payment) {
+      <div class="result" aria-live="polite">
+        <h3>Payment result</h3>
+        <p><strong>ID:</strong> {{ payment.id }}</p>
+        <p><strong>Status:</strong> {{ payment.status }}</p>
+        <p><strong>Amount:</strong> {{ payment.amount }} {{ payment.currency }}</p>
+        <p><strong>Key:</strong> {{ payment.idempotencyKey }}</p>
+      </div>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Find a payment</h2>
+
+    <form (ngSubmit)="findPayment()">
+      <label for="lookupId">Payment ID</label>
+      <input
+        id="lookupId"
+        name="lookupId"
+        [(ngModel)]="lookupId"
+        type="text"
+        inputmode="numeric"
+        placeholder="Enter a payment ID"
+        required
+      />
+
+      <button type="submit" [disabled]="lookingUp()">
+        {{ lookingUp() ? 'Searching...' : 'Find payment' }}
+      </button>
+    </form>
+
+    @if (lookupError()) {
+      <p class="error" role="alert">{{ lookupError() }}</p>
+    }
+
+    @if (foundPayment(); as payment) {
+      <div class="result" aria-live="polite">
+        <h3>Payment details</h3>
+        <p><strong>ID:</strong> {{ payment.id }}</p>
+        <p><strong>Status:</strong> {{ payment.status }}</p>
+        <p><strong>Amount:</strong> {{ payment.amount }} {{ payment.currency }}</p>
+        <p><strong>Key:</strong> {{ payment.idempotencyKey }}</p>
+      </div>
+    }
+  </section>
+</main>
+
+<router-outlet />

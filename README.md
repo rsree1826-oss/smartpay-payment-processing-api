@@ -50,3 +50,36 @@ The app uses an in-memory H2 database. Payments and idempotency keys are lost wh
 ```bash
 ./mvnw test
 ```
+## Run the frontend
+
+From the project root, install the frontend dependencies:
+
+```bash
+npm --prefix frontend install
+```
+
+Start the Spring Boot backend using the instructions above. In a separate terminal, start Angular with the local API proxy:
+
+```bash
+npm --prefix frontend start -- --proxy-config proxy.conf.json
+```
+
+Open http://localhost:4200. The proxy forwards `/api/` requests to the backend on port 8080.
+
+The dashboard can create and look up simulated payments. It limits amounts to two decimal places and IDs to JavaScript's safe integer range.
+
+## Frontend tests and build
+
+Run the frontend tests:
+
+```bash
+npm --prefix frontend test -- --watch=false
+```
+q
+Create a production build:
+
+```bash
+npm --prefix frontend run build
+```
+
+The build is generated under `frontend/dist`. Building does not deploy the application.
