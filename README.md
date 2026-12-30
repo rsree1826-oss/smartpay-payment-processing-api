@@ -43,7 +43,8 @@ A successful creation returns HTTP 201. Reusing the same key returns HTTP 409. A
 
 An amount of `13.00` produces a `FAILED` status; other valid amounts produce `SUCCESS`. This is a simulation, not a payment gateway.
 
-The app uses an in-memory H2 database. Payments and idempotency keys are lost when the app stops. The configuration is for local development, not production.
+The app uses a file-based H2 database at ./data/smartpaydb when started from the project root. Payments and idempotency keys persist across backend restarts. The data/ folder is ignored by Git and should be backed up separately with the backend stopped. This configuration is for local development, not production. Backend tests use a separate in-memory database.
+
 
 ## Run tests
 
