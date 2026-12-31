@@ -146,4 +146,29 @@ export class App {
       },
     });
   }
+  protected readonly explanation = signal('');
+  protected readonly explanationError = signal('');
+  protected readonly explanationPaymentId = signal<number | null>(null);
+  protected readonly explanationLoading = signal(false);
+
+  protected explainPayment(id: number): void {
+    this.explanationPaymentId.set(id);
+    this.explanation.set('');
+    this.explanationError.set('');
+    this.explanationLoading.set(true);
+
+    this.paymentApi.explainPayment(id).subscribe({
+      next: (result) => {
+        this.explanation.set(result.explanation);
+        this.explanationLoading.set(false);
+      },
+      error: () => {
+        this.explanationError.set(
+          'Unable to generate an explanation. Check that Ollama is running.'
+        );
+        this.explanationLoading.set(false);
+      }
+    });
+  }
+
 }

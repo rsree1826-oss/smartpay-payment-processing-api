@@ -92,6 +92,23 @@
         <p><strong>Status:</strong> {{ payment.status }}</p>
         <p><strong>Amount:</strong> {{ payment.amount }} {{ payment.currency }}</p>
         <p><strong>Key:</strong> {{ payment.idempotencyKey }}</p>
+        <button
+          type="button"
+          (click)="explainPayment(payment.id)"
+          [disabled]="explanationLoading()"
+        >
+          {{ explanationLoading() && explanationPaymentId() === payment.id
+          ? 'Generating...'
+          : 'Explain Payment' }}
+        </button>
+
+        @if (explanationPaymentId() === payment.id && explanation()) {
+          <p><strong>AI explanation:</strong> {{ explanation() }}</p>
+        }
+
+        @if (explanationPaymentId() === payment.id && explanationError()) {
+          <p role="alert">{{ explanationError() }}</p>
+        }
       </div>
     }
   </section>

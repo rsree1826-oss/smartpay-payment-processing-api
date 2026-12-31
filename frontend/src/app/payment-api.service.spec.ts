@@ -68,4 +68,15 @@ describe('PaymentApiService', () => {
 
     expect(await result).toEqual(payment);
   });
+  it('requests a payment explanation', async () => {
+    const result = firstValueFrom(service.explainPayment(1));
+
+    const request = http.expectOne('/api/payments/1/explanation');
+    expect(request.request.method).toBe('GET');
+    request.flush({ explanation: 'The simulated payment succeeded.' });
+
+    expect(await result).toEqual({
+      explanation: 'The simulated payment succeeded.'
+    });
+  });
 });
